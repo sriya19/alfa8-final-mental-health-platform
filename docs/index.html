@@ -118,16 +118,17 @@
     </header>
 
     <section class="hero" style="border-top:0; padding-top: 24px;">
-      <span class="pill">YC Application Demo</span>
+      <span class="pill">George Mason University capstone</span>
       <h1>Natural-language access to every public mental health dataset.</h1>
       <p class="lede">
-        Researchers, clinicians, and policymakers waste weeks navigating fragmented government data portals.
-        Our platform unifies <strong>CDC</strong> and <strong>SAMHSA</strong> mental-health datasets into a single
-        RAG-powered interface — ask a question, get an answer with citations, in seconds.
+        Public mental health data is spread across several government data portals.
+        This platform brings <strong>CDC</strong> and <strong>SAMHSA</strong> datasets into one
+        searchable catalog. Ask a question and get an answer with the datasets it came from.
       </p>
       <div class="cta">
         <a class="btn btn-primary" href="https://github.com/sriya19/alfa8-final-mental-health-platform">View on GitHub</a>
-        <a class="btn btn-ghost" href="#run">Run the Model</a>
+        <a class="btn btn-ghost" href="https://sriya19.github.io/My-Portfolio/demos/mindcube/">Try the browser demo</a>
+        <a class="btn btn-ghost" href="#run">Run it locally</a>
       </div>
     </section>
 
@@ -136,15 +137,15 @@
       <div class="grid grid-3">
         <div class="card">
           <h3>Data is scattered</h3>
-          <p>Mental-health data lives across CDC, SAMHSA, and 50+ state portals — each with its own schema, API, and quirks.</p>
+          <p>Mental health data lives across CDC, SAMHSA and state portals, each with its own schema and API.</p>
         </div>
         <div class="card">
           <h3>Discovery is broken</h3>
-          <p>Keyword search on Socrata catalogs misses 80% of relevant datasets. Researchers don't know what they don't know.</p>
+          <p>Keyword search only finds a dataset if you already know the words in its title. Related datasets under other names are easy to miss.</p>
         </div>
         <div class="card">
           <h3>Analysis is slow</h3>
-          <p>Even after finding data, joining and querying it requires SQL, Python, and hours of cleaning per question.</p>
+          <p>Even after finding data, joining and querying it takes SQL, Python and cleaning work for each question.</p>
         </div>
       </div>
     </section>
@@ -165,7 +166,7 @@
         </div>
         <div class="card">
           <h3>Interactive UI</h3>
-          <p>A Streamlit app lets non-technical users search the catalog, preview datasets, and ask natural-language questions — no SQL required.</p>
+          <p>A Streamlit app lets people who do not write SQL search the catalog, preview datasets and ask questions in plain English.</p>
           <div class="stack"><span>Streamlit</span><span>Plotly</span><span>One-click ingest</span></div>
         </div>
         <div class="card">
@@ -179,10 +180,10 @@
     <section id="how">
       <h2>How it works</h2>
       <ol class="steps">
-        <li><strong>Discover</strong> — An LLM agent generates diverse mental-health queries and searches CDC + SAMHSA Socrata catalogs.</li>
-        <li><strong>Ingest</strong> — Each dataset is downloaded as Parquet and stored in MinIO under <code>raw/{org}/{uid}.parquet</code>.</li>
-        <li><strong>Index</strong> — Metadata and row chunks are embedded (1536-dim) and written to <code>pgvector</code> for similarity search.</li>
-        <li><strong>Query</strong> — A user asks a question. The RAG layer retrieves relevant chunks and an LLM generates a grounded answer with citations.</li>
+        <li><strong>Discover.</strong> An LLM agent generates diverse mental-health queries and searches CDC + SAMHSA Socrata catalogs.</li>
+        <li><strong>Ingest.</strong> Each dataset is downloaded as Parquet and stored in MinIO under <code>raw/{org}/{uid}.parquet</code>.</li>
+        <li><strong>Index.</strong> Metadata and row chunks are embedded (1536-dim) and written to <code>pgvector</code> for similarity search.</li>
+        <li><strong>Query.</strong> A user asks a question. The RAG layer retrieves relevant chunks and an LLM generates a grounded answer with citations.</li>
       </ol>
     </section>
 
@@ -196,7 +197,7 @@
     </section>
 
     <section id="run">
-      <h2>Run the model locally</h2>
+      <h2>Run it locally</h2>
       <p>Spin up the full stack with Docker Compose, then launch the Streamlit UI:</p>
 <pre><code>git clone https://github.com/sriya19/alfa8-final-mental-health-platform.git
 cd alfa8-final-mental-health-platform
@@ -208,14 +209,14 @@ pip install streamlit requests pandas numpy plotly pydeck
 streamlit run streamlit_app.py
 # open http://localhost:8501</code></pre>
       <p style="margin-top: 14px;">
-        Endpoints: UI <a class="link" href="http://localhost:8501">localhost:8501</a> ·
-        API docs <a class="link" href="http://localhost:8000/docs">localhost:8000/docs</a> ·
-        MinIO <a class="link" href="http://localhost:9001">localhost:9001</a>
+        Once it is running on your machine: UI at <code>localhost:8501</code>,
+        API docs at <code>localhost:8000/docs</code>,
+        MinIO at <code>localhost:9001</code>.
       </p>
     </section>
 
     <footer>
-      Built for the YC application. Source on
+      George Mason University capstone project by the ALFA8 team. Source on
       <a class="link" href="https://github.com/sriya19/alfa8-final-mental-health-platform">GitHub</a>.
     </footer>
   </div>

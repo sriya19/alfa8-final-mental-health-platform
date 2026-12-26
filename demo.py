@@ -10,7 +10,9 @@ import pandas as pd
 import numpy as np
 import requests
 import json
+import math
 import os
+import re
 from typing import List, Dict, Any, Optional
 
 # ── Page config ────────────────────────────────────────────────────────────────
@@ -114,10 +116,9 @@ def _openai_headers() -> Dict[str, str]:
 
 
 def embed_texts(texts: List[str]) -> List[List[float]]:
-    """Create embeddings via OpenAI API."""
+    """Create embeddings via OpenAI API. Callers must check OPENAI_API_KEY first."""
     if not OPENAI_API_KEY:
-        # Random fallback for demo when no key
-        return [np.random.rand(EMBED_DIM).tolist() for _ in texts]
+        raise RuntimeError("embed_texts needs OPENAI_API_KEY. Without a key, search falls back to keywords.")
     resp = requests.post(
         "https://api.openai.com/v1/embeddings",
         headers=_openai_headers(),
@@ -126,6 +127,38 @@ def embed_texts(texts: List[str]) -> List[List[float]]:
     )
     resp.raise_for_status()
     return [d["embedding"] for d in resp.json()["data"]]
+
+
+_STOP_WORDS = set(
+    "a an the is are was were be been do does did has have had of in on at to for with by from and or as it its "
+    "this that these those what which who when where why how many much".split()
+)
+
+
+def _keywords(text: str) -> List[str]:
+    return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in _STOP_WORDS]
+
+
+def keyword_search(query: str, chunks: List[Dict], k: int = 5) -> List[Dict]:
+    """Rank chunks with BM25 on word overlap. Used when no OpenAI key is set,
+    so the demo still returns relevant rows instead of random ones."""
+    docs = [_keywords(c["text"]) for c in chunks]
+    n = len(docs)
+    if not n:
+        return []
+    avg_len = sum(len(d) for d in docs) / n or 1.0
+    scores = [0.0] * n
+    for term in set(_keywords(query)):
+        df = sum(term in d for d in docs)
+        if not df:
+            continue
+        idf = math.log(1 + (n - df + 0.5) / (df + 0.5))
+        for i, d in enumerate(docs):
+            tf = d.count(term)
+            if tf:
+                scores[i] += idf * tf * 2.4 / (tf + 1.4 * (0.4 + 0.6 * len(d) / avg_len))
+    order = sorted(range(n), key=lambda i: -scores[i])
+    return [chunks[i] for i in order[:k]]
 
 
 def cosine_similarity(a: List[float], b: List[float]) -> float:
@@ -176,7 +209,10 @@ def build_chunks_from_df(df: pd.DataFrame, dataset_name: str, chunk_size: int = 
 
 
 def rag_index(chunks: List[Dict]) -> List[Dict]:
-    """Embed all chunks and return them with embeddings."""
+    """Embed all chunks and return them with embeddings.
+    Without an OpenAI key the chunks are returned as they are and rag_search uses keywords."""
+    if not OPENAI_API_KEY:
+        return chunks
     texts = [c["text"] for c in chunks]
     embeddings = embed_texts(texts)
     for c, emb in zip(chunks, embeddings):
@@ -186,6 +222,8 @@ def rag_index(chunks: List[Dict]) -> List[Dict]:
 
 def rag_search(query: str, indexed_chunks: List[Dict], k: int = 5) -> List[Dict]:
     """Find the k most relevant chunks for query."""
+    if not OPENAI_API_KEY or any("embedding" not in c for c in indexed_chunks):
+        return keyword_search(query, indexed_chunks, k)
     [q_emb] = embed_texts([query])
     scored = [(cosine_similarity(q_emb, c["embedding"]), c) for c in indexed_chunks]
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -240,7 +278,7 @@ with st.sidebar:
     if OPENAI_API_KEY:
         st.success("✅ OpenAI connected")
     else:
-        st.warning("⚠️ No OpenAI key — add `OPENAI_API_KEY` to Streamlit secrets for AI features")
+        st.warning("⚠️ No OpenAI key. Search uses keyword matching and written answers are off. Add `OPENAI_API_KEY` to Streamlit secrets for semantic search and AI answers.")
 
     st.divider()
     st.markdown("### Data Sources")
